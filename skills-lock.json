@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "api-test-aca-standards": {
+      "commit": "8fac20dc6093769baa10c23aa4327b4f31a3574b",
+      "computedHash": "90b6c3e85f3f0c9e4789d5df5aac16620b3e6a01083fd8b9ab1830be975d68aa",
+      "skillPath": "skills/api-test-aca-standards/SKILL.md",
+      "source": "RodrigoOBC/qa-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
