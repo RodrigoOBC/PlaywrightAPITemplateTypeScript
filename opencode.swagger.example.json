@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "swagger-utcp": {
+      "type": "local",
+      "command": [
+        "pnpm",
+        "dlx",
+        "@utcp/mcp-bridge@1.1.0"
+      ],
+      "environment": {
+        "UTCP_CONFIG_FILE": "tools/swagger-utcp/.utcp_config.json",
+        "NODE_OPTIONS": "--require=./tools/swagger-utcp/bridge-stdio.cjs"
+      }
+    }
+  }
+}
