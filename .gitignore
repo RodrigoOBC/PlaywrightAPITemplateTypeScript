@@ -159,3 +159,10 @@ vite.config.ts.timestamp-*
 
 # skills
 **/skills/**
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
