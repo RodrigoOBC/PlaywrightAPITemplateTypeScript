@@ -80,6 +80,29 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaises(Problem):
             response(self.doc, "/task/", "GET", "404")
 
+    def test_paths_extensions_are_not_operations(self):
+        for version in ({"openapi": "3.0.3"}, {"swagger": "2.0"}):
+            with self.subTest(version=version):
+                doc = {
+                    **version,
+                    "paths": {**self.doc["paths"], "x-owner": "platform"},
+                }
+                self.assertEqual(modules(doc), modules(self.doc))
+                self.assertEqual(search(doc), search(self.doc))
+                self.assertEqual(search(doc, tag="tasks")["total"], 2)
+
+    def test_swagger_operation_schemes_override_global_schemes(self):
+        self.doc["schemes"] = ["https"]
+        self.doc["paths"]["/task/"]["get"]["schemes"] = ["http"]
+
+        self.assertEqual(endpoint(self.doc, "/task/", "GET")["data"]["schemes"], ["http"])
+        self.assertEqual(
+            endpoint(self.doc, "/task/", "POST")["data"]["schemes"], ["https"]
+        )
+        del self.doc["schemes"]
+        self.assertEqual(endpoint(self.doc, "/task/", "GET")["data"]["schemes"], ["http"])
+        self.assertNotIn("schemes", endpoint(self.doc, "/task/", "POST")["data"])
+
     def test_unknown_source_and_external_ref_are_not_fetched(self):
         with self.assertRaises(Problem):
             self.catalog.load("https://example.com/openapi.json")

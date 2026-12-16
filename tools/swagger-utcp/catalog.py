@@ -184,38 +184,43 @@ def operation(doc, path, method):
     return item, item[method]
 
 
+def iter_operations(doc):
+    for path, raw in doc["paths"].items():
+        if not path.startswith("/"):
+            continue
+        for method, op in deref(doc, raw).items():
+            if method in METHODS:
+                yield path, method, op
+
+
 def search(doc, query="", limit=20, offset=0, tag=None):
     if not 1 <= limit <= 50 or offset < 0:
         raise Problem("Expected limit 1–50 and nonnegative offset")
     hits = []
     q = query.casefold()
-    for path, raw in doc["paths"].items():
-        item = deref(doc, raw)
-        for method, op in item.items():
-            if method not in METHODS:
-                continue
-            if tag is not None and tag not in op.get("tags", []):
-                continue
-            fields = [
-                path,
-                method,
-                op.get("operationId", ""),
-                op.get("summary", ""),
-                *op.get("tags", []),
-            ]
-            if q in " ".join(fields).casefold():
-                hits.append(
-                    {
-                        "method": method.upper(),
-                        "path": path,
-                        **(
-                            {"operationId": op["operationId"]}
-                            if "operationId" in op
-                            else {}
-                        ),
-                        **({"summary": op["summary"][:180]} if "summary" in op else {}),
-                    }
-                )
+    for path, method, op in iter_operations(doc):
+        if tag is not None and tag not in op.get("tags", []):
+            continue
+        fields = [
+            path,
+            method,
+            op.get("operationId", ""),
+            op.get("summary", ""),
+            *op.get("tags", []),
+        ]
+        if q in " ".join(fields).casefold():
+            hits.append(
+                {
+                    "method": method.upper(),
+                    "path": path,
+                    **(
+                        {"operationId": op["operationId"]}
+                        if "operationId" in op
+                        else {}
+                    ),
+                    **({"summary": op["summary"][:180]} if "summary" in op else {}),
+                }
+            )
     return {
         "total": len(hits),
         "items": hits[offset : offset + limit],
@@ -253,9 +258,13 @@ def endpoint(doc, path, method):
             out[field] = item[field]
         elif field in doc:
             out[field] = doc[field]
-    for field in ("host", "basePath", "schemes"):
+    for field in ("host", "basePath"):
         if field in doc:
             out[field] = doc[field]
+    if "schemes" in op:
+        out["schemes"] = op["schemes"]
+    elif "schemes" in doc:
+        out["schemes"] = doc["schemes"]
     return bundle(doc, out)
 
 
@@ -292,11 +301,9 @@ def response(doc, path, method, status):
 
 def modules(doc):
     counts = {tag["name"]: 0 for tag in doc.get("tags", [])}
-    for raw in doc["paths"].values():
-        for method, op in deref(doc, raw).items():
-            if method in METHODS:
-                for tag in set(op.get("tags", [])):
-                    counts[tag] = counts.get(tag, 0) + 1
+    for _, _, op in iter_operations(doc):
+        for tag in set(op.get("tags", [])):
+            counts[tag] = counts.get(tag, 0) + 1
     return {
         "modules": [{"tag": tag, "operations": counts[tag]} for tag in sorted(counts)]
     }
