@@ -1,0 +1,17 @@
+{
+  "manual_call_templates": [
+    {
+      "name": "swagger",
+      "call_template_type": "mcp",
+      "config": {
+        "mcpServers": {
+          "swagger": {
+            "transport": "stdio",
+            "command": "./tools/swagger-utcp/.venv/bin/python",
+            "args": ["tools/swagger-utcp/server.py"]
+          }
+        }
+      }
+    }
+  ]
+}
